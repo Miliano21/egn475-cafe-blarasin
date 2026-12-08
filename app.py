@@ -62,18 +62,9 @@ def home():
      return render_template("index.html")
 
 
-# Connect the /about URL to the function below.
 @app.route("/about")
-# Define the function that handles requests to the About page.
 def about():
-    # Build and return the response for the About page.
-    return Response(
-        # Set the sentence visitors will see on the page.
-        "Kofi Café serves fresh coffee and pastries.",
-        # Tell the browser that the response is plain text.
-        mimetype="text/plain",
-    # Close the Response call.
-    )
+    return render_template("about.html")
 @app.route("/menu")
 def menu():
     return render_template("menu.html", items=MENU_ITEMS)
