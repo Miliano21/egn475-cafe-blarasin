@@ -191,3 +191,30 @@ def edit_item(item_id):
     connection.commit()
     flash("Menu item updated successfully.")
     return redirect(url_for("menu"))
+
+@app.route("/items/<int:item_id>/delete", methods=["POST"])
+def delete_item(item_id):
+    connection = db.get_db()
+    deleted = connection.execute(
+        """
+        DELETE FROM menu_items
+        WHERE id = ?
+          AND NOT EXISTS (SELECT 1 FROM order_items WHERE menu_item_id = ?)
+        """,
+        (item_id, item_id),
+    )
+
+    if deleted.rowcount:
+        message = "Menu item deleted."
+    else:
+        updated = connection.execute(
+            "UPDATE menu_items SET available = 0 WHERE id = ?",
+            (item_id,),
+        )
+        if not updated.rowcount:
+            abort(404)
+        message = "This item is in an order and was marked unavailable."
+
+    connection.commit()
+    flash(message)
+    return redirect(url_for("menu"))
