@@ -1,5 +1,5 @@
 # Import Flask to create the web app and Response to send content to the browser.
-from flask import Flask, Response
+from flask import Flask, Response, render_template
 
 # Create the Flask app using the name of the current Python module.
 app = Flask(__name__)
@@ -10,7 +10,7 @@ app = Flask(__name__)
 # Define the function that handles requests to the home page.
 def home():
     # Send the welcome message to the browser as plain text.
-    return Response("Welcome to Kofi Café", mimetype="text/plain")
+     return render_template("index.html")
 
 
 # Connect the /about URL to the function below.
