@@ -3,7 +3,14 @@ from flask import Flask, Response, render_template
 
 # Create the Flask app using the name of the current Python module.
 app = Flask(__name__)
-
+MENU_ITEMS = [
+    {"id": 1, "name": "Cuban sandwich", "category": "Sandwiches", "price_cents": 850, "available": True},
+    {"id": 2, "name": "Café con leche", "category": "Drinks", "price_cents": 350, "available": True},
+    {"id": 3, "name": "Guava pastelito", "category": "Bakery", "price_cents": 275, "available": True},
+    {"id": 4, "name": "Croquetas", "category": "Sides", "price_cents": 400, "available": False},
+    {"id": 5, "name": "Medianoche sandwich", "category": "Sandwiches", "price_cents": 795, "available": True},
+    {"id": 6, "name": "Cortadito", "category": "Drinks", "price_cents": 250, "available": True},
+]
 
 # Connect the home page URL to the function below.
 @app.route("/")
@@ -25,3 +32,6 @@ def about():
         mimetype="text/plain",
     # Close the Response call.
     )
+@app.route("/menu")
+def menu():
+    return render_template("menu.html", items=MENU_ITEMS)
