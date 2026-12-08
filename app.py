@@ -41,3 +41,7 @@ def item_detail(item_id):
     if item is None:
         abort(404)
     return render_template("item.html", item=item)
+
+@app.route("/order/new")
+def new_order():
+    return render_template("order.html", items=MENU_ITEMS)
