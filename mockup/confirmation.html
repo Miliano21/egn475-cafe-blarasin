@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Order Confirmation and Status | Café Calle Ocho</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+</head>
+
+<body>
+    <header class="container">
+        <nav>
+            <ul>
+                <li><strong>Café Calle Ocho</strong></li>
+            </ul>
+            <ul>
+                <li><a href="menu.html">Back to menu</a></li>
+            </ul>
+        </nav>
+    </header>
+    <main class="container">
+        <h1>Order Confirmation and Status</h1>
+        <p>Your order number: <strong>#1042</strong></p>
+        <p>Current status: <strong>Ready</strong></p>
+        <p>Show #1042 at the pickup counter and pay there.</p>
+
+        <section aria-labelledby="lookup-heading">
+            <h2 id="lookup-heading">Look up an order</h2>
+            <label for="order-number">Order number</label>
+            <div role="group">
+                <input type="text" id="order-number" name="order-number">
+                <button type="button">Check status</button>
+            </div>
+        </section>
+    </main>
+</body>
+
+</html>
