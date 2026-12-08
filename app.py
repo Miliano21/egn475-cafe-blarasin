@@ -88,11 +88,48 @@ def item_detail(item_id):
     return render_template("item.html", item=item)
 
 
-@app.route("/order/new")
+@app.route("/order/new", methods=["GET", "POST"])
 def new_order():
-    items = db.get_db().execute(
-        "SELECT id, name, price_cents, available FROM menu_items ORDER BY id"
-    ).fetchall()
+    connection = db.get_db()
+    errors = []
+
+    with connection:
+        if request.method == "POST":
+            connection.execute("BEGIN IMMEDIATE")
+
+        items = connection.execute(
+            "SELECT id, name, price_cents, available FROM menu_items ORDER BY id"
+        ).fetchall()
+
+        if request.method == "POST":
+            customer_name = request.form.get("customer_name", "").strip()
+            item_id = request.form.get("item", type=int)
+            quantity = request.form.get("quantity", type=int)
+
+            if not customer_name:
+                errors.append("Enter your name.")
+            if not any(item["id"] == item_id and item["available"] for item in items):
+                errors.append("Choose an available menu item.")
+            if quantity is None or not 1 <= quantity <= 20:
+                errors.append("Enter a whole-number quantity from 1 to 20.")
+
+            if not errors:
+                order = connection.execute(
+                    "INSERT INTO orders (customer_name) VALUES (?)",
+                    (customer_name,),
+                )
+                order_id = order.lastrowid
+                connection.execute(
+                    "INSERT INTO order_items (order_id, menu_item_id, quantity) "
+                    "VALUES (?, ?, ?)",
+                    (order_id, item_id, quantity),
+                )
+
+    if errors:
+        return render_template("order.html", items=items, errors=errors), 400
+    if request.method == "POST":
+        flash(f"Order #{order_id} placed successfully.")
+        return redirect(url_for("kitchen"))
     return render_template("order.html", items=items)
 
 NEXT_STATUS = {
