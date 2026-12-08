@@ -31,6 +31,29 @@ KITCHEN_ORDERS = [
         "status": "Received",
     },
 ]
+COMPLETED_ORDERS = [
+    {
+        "id": 1041,
+        "time": "12:02 PM",
+        "items": ["1 Medianoche sandwich", "1 cortadito"],
+        "total_cents": 1045,
+        "status": "Picked Up",
+    },
+    {
+        "id": 1040,
+        "time": "11:57 AM",
+        "items": ["1 Cuban sandwich"],
+        "total_cents": 850,
+        "status": "Picked Up",
+    },
+    {
+        "id": 1039,
+        "time": "11:49 AM",
+        "items": ["2 guava pastelitos", "1 café con leche"],
+        "total_cents": 900,
+        "status": "Picked Up",
+    },
+]
 # Connect the home page URL to the function below.
 @app.route("/")
 # Define the function that handles requests to the home page.
@@ -68,3 +91,7 @@ def new_order():
 @app.route("/kitchen")
 def kitchen():
     return render_template("kitchen.html", orders=KITCHEN_ORDERS)
+
+@app.route("/orders")
+def order_history():
+    return render_template("orders.html", orders=COMPLETED_ORDERS)
