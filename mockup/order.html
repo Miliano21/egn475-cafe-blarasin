@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Your Order | Café Calle Ocho</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+</head>
+
+<body>
+    <header class="container">
+        <nav>
+            <ul>
+                <li><strong>Café Calle Ocho</strong></li>
+            </ul>
+            <ul>
+                <li><a href="menu.html">Back to menu</a></li>
+            </ul>
+        </nav>
+    </header>
+    <main class="container">
+        <h1>Your Order</h1>
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">Item</th>
+                    <th scope="col">Qty</th>
+                    <th scope="col">Line subtotal</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <th scope="row">Cuban sandwich</th>
+                    <td>
+                        <button type="button" aria-label="Remove one Cuban sandwich">−</button>
+                        1
+                        <button type="button" aria-label="Add one Cuban sandwich">+</button>
+                    </td>
+                    <td>$8.50</td>
+                </tr>
+                <tr>
+                    <th scope="row">Café con leche</th>
+                    <td>
+                        <button type="button" aria-label="Remove one café con leche">−</button>
+                        1
+                        <button type="button" aria-label="Add one café con leche">+</button>
+                    </td>
+                    <td>$3.50</td>
+                </tr>
+            </tbody>
+        </table>
+        <p><strong>Order total: $12.00</strong></p>
+        <p>Payment is due at pickup.</p>
+        <a href="confirmation.html" role="button">Place pickup order</a>
+    </main>
+</body>
+
+</html>
