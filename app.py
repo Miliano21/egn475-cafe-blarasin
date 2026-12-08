@@ -11,7 +11,26 @@ MENU_ITEMS = [
     {"id": 5, "name": "Medianoche sandwich", "category": "Sandwiches", "price_cents": 795, "available": True},
     {"id": 6, "name": "Cortadito", "category": "Drinks", "price_cents": 250, "available": True},
 ]
-
+KITCHEN_ORDERS = [
+    {
+        "id": 1042,
+        "time": "12:05 PM",
+        "items": ["1 Cuban sandwich", "1 café con leche"],
+        "status": "Ready",
+    },
+    {
+        "id": 1043,
+        "time": "12:06 PM",
+        "items": ["2 guava pastelitos"],
+        "status": "Preparing",
+    },
+    {
+        "id": 1044,
+        "time": "12:08 PM",
+        "items": ["1 Cuban sandwich"],
+        "status": "Received",
+    },
+]
 # Connect the home page URL to the function below.
 @app.route("/")
 # Define the function that handles requests to the home page.
@@ -45,3 +64,7 @@ def item_detail(item_id):
 @app.route("/order/new")
 def new_order():
     return render_template("order.html", items=MENU_ITEMS)
+
+@app.route("/kitchen")
+def kitchen():
+    return render_template("kitchen.html", orders=KITCHEN_ORDERS)
