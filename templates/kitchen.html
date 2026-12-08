@@ -1,36 +1,23 @@
 {% extends "base.html" %}
-
 {% block title %}Kitchen Board | Café Calle Ocho{% endblock %}
 
 {% block content %}
 <h1>Kitchen Board</h1>
-<p>Active orders · Oldest first</p>
 
 {% for order in orders %}
 <article>
-    <div class="grid">
-        <div>
-            <h2>#{{ order.id }}</h2>
-            <p>{{ order.time }}</p>
-            <ul>
-                {% for item in order['items'] %}
-                <li>{{ item }}</li>
-                {% endfor %}
-            </ul>
-        </div>
-        <div>
-            <p>Status: <strong>{{ order.status }}</strong></p>
-            {% if order.status == "Received" %}
-            <button type="button" disabled>Start preparing</button>
-            {% elif order.status == "Preparing" %}
-            <button type="button" disabled>Mark ready</button>
-            {% elif order.status == "Ready" %}
-            <button type="button" disabled>Mark picked up</button>
-            {% endif %}
-        </div>
-    </div>
+    <h2>Order #{{ order.id }} · {{ order.customer_name }}</h2>
+    <p>Status: <mark>{{ order.status | capitalize }}</mark></p>
+
+    {% set target = next_status.get(order.status) %}
+    {% if target %}
+    <form method="post" action="{{ url_for('update_order_status', order_id=order.id) }}">
+        <input type="hidden" name="status" value="{{ target }}">
+        <button type="submit">Mark {{ target }}</button>
+    </form>
+    {% endif %}
 </article>
 {% else %}
-<p>No active orders.</p>
+<p>No orders yet.</p>
 {% endfor %}
 {% endblock %}

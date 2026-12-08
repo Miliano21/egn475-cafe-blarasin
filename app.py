@@ -95,10 +95,52 @@ def new_order():
     ).fetchall()
     return render_template("order.html", items=items)
 
+NEXT_STATUS = {
+    "received": "preparing",
+    "preparing": "ready",
+    "ready": "picked up",
+}
+
+
 @app.route("/kitchen")
 def kitchen():
-    return render_template("kitchen.html", orders=KITCHEN_ORDERS)
+    connection = db.get_db()
+    orders = connection.execute(
+        "SELECT id, customer_name, status FROM orders ORDER BY id"
+    ).fetchall()
+    return render_template(
+        "kitchen.html", orders=orders, next_status=NEXT_STATUS
+    )
 
+
+@app.route("/orders/<int:order_id>/status", methods=["POST"])
+def update_order_status(order_id):
+    connection = db.get_db()
+    order = connection.execute(
+        "SELECT status FROM orders WHERE id = ?", (order_id,)
+    ).fetchone()
+
+    if order is None:
+        abort(404)
+
+    current_status = order["status"]
+    requested_status = request.form.get("status")
+    if not requested_status or NEXT_STATUS.get(current_status) != requested_status:
+        flash("That status change is no longer available.")
+        return redirect(url_for("kitchen"))
+
+    updated = connection.execute(
+        "UPDATE orders SET status = ? WHERE id = ? AND status = ?",
+        (requested_status, order_id, current_status),
+    )
+    connection.commit()
+
+    if updated.rowcount:
+        flash(f"Order #{order_id} moved to {requested_status}.")
+    else:
+        flash("That status change is no longer available.")
+
+    return redirect(url_for("kitchen"))
 
 @app.route("/orders")
 def order_history():
