@@ -1,11 +1,12 @@
 # Import Flask to create the web app and Response to send content to the browser.
-from flask import Flask, Response, abort, redirect, render_template, request, url_for
+from flask import Flask, Response, abort, redirect, render_template, request, url_for, flash
 from pathlib import Path
 import re
 import db
-
+import os
 # Create the Flask app using the name of the current Python module.
 app = Flask(__name__)
+app.config["SECRET_KEY"] = os.environ["SECRET_KEY"]
 instance_dir = Path(app.instance_path)
 instance_dir.mkdir(parents=True, exist_ok=True)
 app.config["DATABASE"] = instance_dir / "cafe.sqlite"
@@ -134,4 +135,60 @@ def admin_menu_new():
         (name, category, price_cents, 1),
     )
     connection.commit()
+    return redirect(url_for("menu"))
+
+@app.route("/items/<int:item_id>/edit", methods=["GET", "POST"])
+def edit_item(item_id):
+    connection = db.get_db()
+    item = connection.execute(
+        "SELECT id, name, category, price_cents "
+        "FROM menu_items WHERE id = ?",
+        (item_id,),
+    ).fetchone()
+
+    if item is None:
+        abort(404)
+
+    if request.method == "GET":
+        values = {
+            "name": item["name"],
+            "category": item["category"],
+            "price": f'{item["price_cents"] // 100}.{item["price_cents"] % 100:02d}',
+        }
+        return render_template("edit_item.html", item=item, values=values)
+
+    values = {
+        "name": request.form.get("name", ""),
+        "category": request.form.get("category", ""),
+        "price": request.form.get("price", ""),
+    }
+    name = values["name"].strip()
+    category = values["category"].strip()
+    price = values["price"].strip()
+
+    if not name or not category:
+        return render_template(
+            "edit_item.html", item=item, values=values,
+            error="Enter an item name and category.",
+        ), 400
+
+    if not re.fullmatch(r"[0-9]{1,9}(?:\.[0-9]{1,2})?", price):
+        return render_template(
+            "edit_item.html", item=item, values=values,
+            error="Enter a price like 3.50.",
+        ), 400
+
+    dollars, _, cents = price.partition(".")
+    price_cents = int(dollars) * 100 + int(cents.ljust(2, "0"))
+
+    result = connection.execute(
+        "UPDATE menu_items SET name = ?, category = ?, price_cents = ? "
+        "WHERE id = ?",
+        (name, category, price_cents, item_id),
+    )
+    if result.rowcount == 0:
+        abort(404)
+
+    connection.commit()
+    flash("Menu item updated successfully.")
     return redirect(url_for("menu"))

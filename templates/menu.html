@@ -25,6 +25,7 @@
                 {% else %}
                 Sold out
                 {% endif %}
+                <a href="{{ url_for('edit_item', item_id=item.id) }}">Edit</a>
             </td>
         </tr>
         {% else %}
