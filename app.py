@@ -1,8 +1,15 @@
 # Import Flask to create the web app and Response to send content to the browser.
 from flask import Flask, Response, abort, render_template
+from pathlib import Path
+
+import db
 
 # Create the Flask app using the name of the current Python module.
 app = Flask(__name__)
+instance_dir = Path(app.instance_path)
+instance_dir.mkdir(parents=True, exist_ok=True)
+app.config["DATABASE"] = instance_dir / "cafe.sqlite"
+db.init_app(app)
 MENU_ITEMS = [
     {"id": 1, "name": "Cuban sandwich", "category": "Sandwiches", "price_cents": 850, "available": True},
     {"id": 2, "name": "Café con leche", "category": "Drinks", "price_cents": 350, "available": True},
