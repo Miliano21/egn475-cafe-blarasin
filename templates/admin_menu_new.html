@@ -4,9 +4,9 @@
 {% block content %}
 <h1>Add Menu Item</h1>
 
-{% if error %}
-<p role="alert">{{ error }}</p>
-{% endif %}
+{% for message in errors %}
+<p role="alert">{{ message }}</p>
+{% endfor %}
 
 <form method="post" action="{{ url_for('admin_menu_new') }}">
     <label for="name">Item name</label>

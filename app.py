@@ -103,28 +103,40 @@ def kitchen():
 @app.route("/orders")
 def order_history():
     return render_template("orders.html", orders=COMPLETED_ORDERS)
+MENU_CATEGORIES = ("Bakery", "Drinks", "Sandwiches", "Sides")
 
+
+def validate_menu_item(form):
+    name = form.get("name", "").strip()
+    category = form.get("category", "").strip()
+    price = form.get("price", "").strip()
+    errors = []
+    price_cents = None
+
+    if not name:
+        errors.append("Enter an item name.")
+    elif len(name) > 80:
+        errors.append("Use 80 characters or fewer for the item name.")
+
+    if category not in MENU_CATEGORIES:
+        errors.append("Choose Bakery, Drinks, Sandwiches, or Sides.")
+
+    if re.fullmatch(r"[0-9]{1,9}(?:\.[0-9]{1,2})?", price):
+        dollars, _, cents = price.partition(".")
+        price_cents = int(dollars) * 100 + int(cents.ljust(2, "0"))
+
+    if price_cents is None or not 1 <= price_cents <= 5000:
+        errors.append("Enter a price from $0.01 to $50.00 with up to two decimal places.")
+
+    return name, category, price_cents, errors
 @app.route("/admin/menu/new", methods=["GET", "POST"])
 def admin_menu_new():
     if request.method == "GET":
         return render_template("admin_menu_new.html")
 
-    name = request.form.get("name", "").strip()
-    category = request.form.get("category", "").strip()
-    price = request.form.get("price", "").strip()
-
-    if not name or not category:
-        return render_template(
-            "admin_menu_new.html", error="Enter an item name and category."
-        ), 400
-
-    if not re.fullmatch(r"[0-9]{1,9}(?:\.[0-9]{1,2})?", price):
-        return render_template(
-            "admin_menu_new.html", error="Enter a price like 3.50."
-        ), 400
-
-    dollars, _, cents = price.partition(".")
-    price_cents = int(dollars) * 100 + int(cents.ljust(2, "0"))
+    name, category, price_cents, errors = validate_menu_item(request.form)
+    if errors:
+        return render_template("admin_menu_new.html", errors=errors), 400
 
     connection = db.get_db()
     connection.execute(
@@ -135,6 +147,7 @@ def admin_menu_new():
         (name, category, price_cents, 1),
     )
     connection.commit()
+    flash("Menu item added successfully.")
     return redirect(url_for("menu"))
 
 @app.route("/items/<int:item_id>/edit", methods=["GET", "POST"])
@@ -162,25 +175,11 @@ def edit_item(item_id):
         "category": request.form.get("category", ""),
         "price": request.form.get("price", ""),
     }
-    name = values["name"].strip()
-    category = values["category"].strip()
-    price = values["price"].strip()
-
-    if not name or not category:
+    name, category, price_cents, errors = validate_menu_item(values)
+    if errors:
         return render_template(
-            "edit_item.html", item=item, values=values,
-            error="Enter an item name and category.",
+            "edit_item.html", item=item, values=values, errors=errors
         ), 400
-
-    if not re.fullmatch(r"[0-9]{1,9}(?:\.[0-9]{1,2})?", price):
-        return render_template(
-            "edit_item.html", item=item, values=values,
-            error="Enter a price like 3.50.",
-        ), 400
-
-    dollars, _, cents = price.partition(".")
-    price_cents = int(dollars) * 100 + int(cents.ljust(2, "0"))
-
     result = connection.execute(
         "UPDATE menu_items SET name = ?, category = ?, price_cents = ? "
         "WHERE id = ?",
