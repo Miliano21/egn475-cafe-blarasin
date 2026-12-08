@@ -10,14 +10,7 @@ instance_dir = Path(app.instance_path)
 instance_dir.mkdir(parents=True, exist_ok=True)
 app.config["DATABASE"] = instance_dir / "cafe.sqlite"
 db.init_app(app)
-MENU_ITEMS = [
-    {"id": 1, "name": "Cuban sandwich", "category": "Sandwiches", "price_cents": 850, "available": True},
-    {"id": 2, "name": "Café con leche", "category": "Drinks", "price_cents": 350, "available": True},
-    {"id": 3, "name": "Guava pastelito", "category": "Bakery", "price_cents": 275, "available": True},
-    {"id": 4, "name": "Croquetas", "category": "Sides", "price_cents": 400, "available": False},
-    {"id": 5, "name": "Medianoche sandwich", "category": "Sandwiches", "price_cents": 795, "available": True},
-    {"id": 6, "name": "Cortadito", "category": "Drinks", "price_cents": 250, "available": True},
-]
+
 KITCHEN_ORDERS = [
     {
         "id": 1042,
@@ -61,34 +54,50 @@ COMPLETED_ORDERS = [
         "status": "Picked Up",
     },
 ]
-# Connect the home page URL to the function below.
 @app.route("/")
-# Define the function that handles requests to the home page.
 def home():
-    # Send the welcome message to the browser as plain text.
-     return render_template("index.html")
+    return render_template("index.html")
 
 
 @app.route("/about")
 def about():
     return render_template("about.html")
+
+
 @app.route("/menu")
 def menu():
-    return render_template("menu.html", items=MENU_ITEMS)
+    items = db.get_db().execute(
+        "SELECT id, name, category, price_cents, available "
+        "FROM menu_items ORDER BY id"
+    ).fetchall()
+    return render_template("menu.html", items=items)
+
+
 @app.route("/menu/<int:item_id>")
 def item_detail(item_id):
-    item = next((item for item in MENU_ITEMS if item["id"] == item_id), None)
+    item = db.get_db().execute(
+        "SELECT id, name, category, price_cents, available "
+        "FROM menu_items WHERE id = ?",
+        (item_id,),
+    ).fetchone()
+
     if item is None:
         abort(404)
+
     return render_template("item.html", item=item)
+
 
 @app.route("/order/new")
 def new_order():
-    return render_template("order.html", items=MENU_ITEMS)
+    items = db.get_db().execute(
+        "SELECT id, name, price_cents, available FROM menu_items ORDER BY id"
+    ).fetchall()
+    return render_template("order.html", items=items)
 
 @app.route("/kitchen")
 def kitchen():
     return render_template("kitchen.html", orders=KITCHEN_ORDERS)
+
 
 @app.route("/orders")
 def order_history():
