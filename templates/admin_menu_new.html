@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Add Menu Item | Café Calle Ocho{% endblock %}
+
+{% block content %}
+<h1>Add Menu Item</h1>
+
+{% if error %}
+<p role="alert">{{ error }}</p>
+{% endif %}
+
+<form method="post" action="{{ url_for('admin_menu_new') }}">
+    <label for="name">Item name</label>
+    <input id="name" name="name" value="{{ request.form.get('name', '') }}" required>
+
+    <label for="category">Category</label>
+    <input id="category" name="category" value="{{ request.form.get('category', '') }}" required>
+
+    <label for="price">Price in dollars</label>
+    <input id="price" name="price" inputmode="decimal" placeholder="3.50" value="{{ request.form.get('price', '') }}"
+        required>
+
+    <button type="submit">Save menu item</button>
+</form>
+{% endblock %}

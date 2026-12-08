@@ -1,7 +1,7 @@
 # Import Flask to create the web app and Response to send content to the browser.
-from flask import Flask, Response, abort, render_template
+from flask import Flask, Response, abort, redirect, render_template, request, url_for
 from pathlib import Path
-
+import re
 import db
 
 # Create the Flask app using the name of the current Python module.
@@ -102,3 +102,36 @@ def kitchen():
 @app.route("/orders")
 def order_history():
     return render_template("orders.html", orders=COMPLETED_ORDERS)
+
+@app.route("/admin/menu/new", methods=["GET", "POST"])
+def admin_menu_new():
+    if request.method == "GET":
+        return render_template("admin_menu_new.html")
+
+    name = request.form.get("name", "").strip()
+    category = request.form.get("category", "").strip()
+    price = request.form.get("price", "").strip()
+
+    if not name or not category:
+        return render_template(
+            "admin_menu_new.html", error="Enter an item name and category."
+        ), 400
+
+    if not re.fullmatch(r"[0-9]{1,9}(?:\.[0-9]{1,2})?", price):
+        return render_template(
+            "admin_menu_new.html", error="Enter a price like 3.50."
+        ), 400
+
+    dollars, _, cents = price.partition(".")
+    price_cents = int(dollars) * 100 + int(cents.ljust(2, "0"))
+
+    connection = db.get_db()
+    connection.execute(
+        """
+        INSERT INTO menu_items (name, category, price_cents, available)
+        VALUES (?, ?, ?, ?)
+        """,
+        (name, category, price_cents, 1),
+    )
+    connection.commit()
+    return redirect(url_for("menu"))
