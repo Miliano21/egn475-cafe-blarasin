@@ -1,5 +1,5 @@
 # Import Flask to create the web app and Response to send content to the browser.
-from flask import Flask, Response, render_template
+from flask import Flask, Response, abort, render_template
 
 # Create the Flask app using the name of the current Python module.
 app = Flask(__name__)
@@ -35,3 +35,9 @@ def about():
 @app.route("/menu")
 def menu():
     return render_template("menu.html", items=MENU_ITEMS)
+@app.route("/menu/<int:item_id>")
+def item_detail(item_id):
+    item = next((item for item in MENU_ITEMS if item["id"] == item_id), None)
+    if item is None:
+        abort(404)
+    return render_template("item.html", item=item)

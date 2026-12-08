@@ -15,7 +15,9 @@
     <tbody>
         {% for item in items %}
         <tr>
-            <th scope="row">{{ item.name }}</th>
+            <th scope="row">
+                <a href="{{ url_for('item_detail', item_id=item.id) }}">{{ item.name }}</a>
+            </th>
             <td>${{ item.price_cents // 100 }}.{{ '%02d' | format(item.price_cents % 100) }}</td>
             <td>
                 {% if item.available %}
