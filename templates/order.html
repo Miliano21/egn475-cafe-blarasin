@@ -17,8 +17,8 @@
     <label for="item">Menu item</label>
     <select id="item" name="item" required>
         {% for item in items %}
-        <option value="{{ item.id }}" {% if request.form.get('item')==(item.id | string) %}selected{% endif %} {% if not
-            item.available %}disabled{% endif %}>
+        <option value="{{ item.id }}" data-price-cents="{{ item.price_cents }}" {% if request.form.get('item')==(item.id
+            | string) %}selected{% endif %} {% if not item.available %}disabled{% endif %}>
             {{ item.name }} — ${{ item.price_cents // 100 }}.{{ '%02d' | format(item.price_cents % 100) }}
             {% if not item.available %} — Sold out{% endif %}
         </option>
@@ -29,7 +29,35 @@
     <input type="number" id="quantity" name="quantity" min="1" max="20" step="1"
         value="{{ request.form.get('quantity', '1') }}" required>
 
-    <p>Payment is due at pickup.</p>
+    <p>Total due at pickup: <output id="order-total" for="item quantity" aria-live="polite"></output></p>
     <button type="submit">Place pickup order</button>
 </form>
+
+<script>
+    const item = document.getElementById("item");
+    const quantity = document.getElementById("quantity");
+    const total = document.getElementById("order-total");
+    const dollars = new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
+    });
+
+    function updateTotal() {
+        const selectedItem = item.selectedOptions[0];
+        const count = quantity.valueAsNumber;
+
+        if (!selectedItem || selectedItem.disabled || !Number.isInteger(count) ||
+            count < 1 || count > 20) {
+            total.textContent = "Choose an available item and a quantity from 1 to 20.";
+            return;
+        }
+
+        const priceCents = Number(selectedItem.dataset.priceCents);
+        total.textContent = dollars.format(priceCents * count / 100);
+    }
+
+    item.addEventListener("change", updateTotal);
+    quantity.addEventListener("input", updateTotal);
+    updateTotal();
+</script>
 {% endblock %}
