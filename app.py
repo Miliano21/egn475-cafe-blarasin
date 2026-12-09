@@ -145,10 +145,23 @@ def kitchen():
     orders = connection.execute(
         "SELECT id, customer_name, status FROM orders ORDER BY id"
     ).fetchall()
-    return render_template(
-        "kitchen.html", orders=orders, next_status=NEXT_STATUS
-    )
+    items = connection.execute(
+        "SELECT order_items.order_id, menu_items.name, order_items.quantity "
+        "FROM order_items "
+        "JOIN menu_items ON menu_items.id = order_items.menu_item_id "
+        "ORDER BY order_items.id"
+    ).fetchall()
 
+    items_by_order = {}
+    for item in items:
+        items_by_order.setdefault(item["order_id"], []).append(item)
+
+    return render_template(
+        "kitchen.html",
+        orders=orders,
+        items_by_order=items_by_order,
+        next_status=NEXT_STATUS,
+    )
 
 @app.route("/orders/<int:order_id>/status", methods=["POST"])
 def update_order_status(order_id):

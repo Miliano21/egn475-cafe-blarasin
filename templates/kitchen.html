@@ -8,7 +8,16 @@
 <article>
     <h2>Order #{{ order.id }} · {{ order.customer_name }}</h2>
     <p>Status: <mark>{{ order.status | capitalize }}</mark></p>
-
+    {% set items = items_by_order.get(order.id, []) %}
+    {% if items %}
+    <ul>
+        {% for item in items %}
+        <li>{{ item.quantity }} × {{ item.name }}</li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p>No items recorded for this order.</p>
+    {% endif %}
     {% set target = next_status.get(order.status) %}
     {% if target %}
     <form method="post" action="{{ url_for('update_order_status', order_id=order.id) }}">
