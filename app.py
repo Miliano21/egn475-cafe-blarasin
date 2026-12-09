@@ -1,5 +1,5 @@
 # Import Flask to create the web app and Response to send content to the browser.
-from flask import Flask, Response, abort, redirect, render_template, request, url_for, flash
+from flask import Flask, Response, abort, redirect, render_template, request, url_for, flash, session
 from pathlib import Path
 import re
 import db
@@ -128,9 +128,25 @@ def new_order():
     if errors:
         return render_template("order.html", items=items, errors=errors), 400
     if request.method == "POST":
-        flash(f"Order #{order_id} placed successfully.")
-        return redirect(url_for("kitchen"))
+        selected_item = next(item for item in items if item["id"] == item_id)
+        session["pickup_confirmation"] = {
+            "order_id": order_id,
+            "customer_name": customer_name,
+            "item_name": selected_item["name"],
+            "quantity": quantity,
+            "total_cents": selected_item["price_cents"] * quantity,
+        }
+        return redirect(url_for("order_confirmation"))
     return render_template("order.html", items=items)
+
+
+@app.route("/order/confirmation")
+def order_confirmation():
+    confirmation = session.get("pickup_confirmation")
+    if confirmation is None:
+        return redirect(url_for("new_order"))
+    return render_template("order_confirmation.html", confirmation=confirmation)
+
 
 NEXT_STATUS = {
     "received": "preparing",

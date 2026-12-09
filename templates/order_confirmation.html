@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Order Confirmed | Café Calle Ocho{% endblock %}
+
+{% block content %}
+<h1>Pickup order confirmed</h1>
+<p><strong>Order #{{ confirmation.order_id }}</strong></p>
+<p>{{ confirmation.quantity }} × {{ confirmation.item_name }}</p>
+<p>Total due at pickup: ${{ confirmation.total_cents // 100 }}.{{ '%02d' | format(confirmation.total_cents % 100) }}</p>
+<p>Give the café staff the name {{ confirmation.customer_name }} or your order number when you arrive. Pay at pickup.
+</p>
+<a href="{{ url_for('menu') }}">Back to menu</a>
+{% endblock %}
