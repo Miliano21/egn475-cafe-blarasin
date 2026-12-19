@@ -215,8 +215,8 @@ def new_order():
 
             if not errors:
                 order = connection.execute(
-                    "INSERT INTO orders (customer_name) VALUES (?)",
-                    (customer_name,),
+                                   "INSERT INTO orders (user_id, customer_name) VALUES (?, ?)",
+                    (g.user["id"], customer_name),
                 )
                 order_id = order.lastrowid
                 connection.execute(
@@ -318,7 +318,13 @@ def update_order_status(order_id):
 @app.route("/orders")
 @login_required
 def order_history():
-    return render_template("orders.html", orders=COMPLETED_ORDERS)
+    orders = db.get_db().execute(
+        "SELECT id, customer_name, status "
+        "FROM orders WHERE user_id = ? ORDER BY id DESC",
+        (g.user["id"],),
+    ).fetchall()
+    return render_template("orders.html", orders=orders)
+
 MENU_CATEGORIES = ("Bakery", "Drinks", "Sandwiches", "Sides")
 
 

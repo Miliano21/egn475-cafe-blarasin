@@ -1,39 +1,16 @@
 {% extends "base.html" %}
-
-{% block title %}Order History | Café Calle Ocho{% endblock %}
+{% block title %}My Orders | Café Calle Ocho{% endblock %}
 
 {% block content %}
-<h1>Order History</h1>
-<table>
-    <thead>
-        <tr>
-            <th scope="col">Order</th>
-            <th scope="col">Pickup time</th>
-            <th scope="col">Items</th>
-            <th scope="col">Total</th>
-            <th scope="col">Status</th>
-        </tr>
-    </thead>
-    <tbody>
-        {% for order in orders %}
-        <tr>
-            <th scope="row">#{{ order.id }}</th>
-            <td>{{ order.time }}</td>
-            <td>
-                <ul>
-                    {% for item in order['items'] %}
-                    <li>{{ item }}</li>
-                    {% endfor %}
-                </ul>
-            </td>
-            <td>${{ order.total_cents // 100 }}.{{ '%02d' | format(order.total_cents % 100) }}</td>
-            <td>{{ order.status }}</td>
-        </tr>
-        {% else %}
-        <tr>
-            <td colspan="5">No completed orders yet</td>
-        </tr>
-        {% endfor %}
-    </tbody>
-</table>
+<h1>My Orders</h1>
+
+{% for order in orders %}
+<article>
+    <h2>Order #{{ order.id }}</h2>
+    <p>Pickup name: {{ order.customer_name }}</p>
+    <p>Status: {{ order.status | capitalize }}</p>
+</article>
+{% else %}
+<p>You haven’t placed any orders yet.</p>
+{% endfor %}
 {% endblock %}
