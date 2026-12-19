@@ -20,6 +20,15 @@
             <li><a href="{{ url_for('kitchen') }}">Kitchen Board</a></li>
             <li><a href="{{ url_for('admin_menu_new') }}">Add Menu Item</a></li>
             <li><a href="{{ url_for('order_history') }}">Order History</a></li>
+            {% if session.get('user_id') %}
+            <li>
+                <form method="post" action="{{ url_for('logout') }}">
+                    <button type="submit">Log out</button>
+                </form>
+            </li>
+            {% else %}
+            <li><a href="{{ url_for('login') }}">Log in</a></li>
+            {% endif %}
         </ul>
     </nav>
     <main class="container">

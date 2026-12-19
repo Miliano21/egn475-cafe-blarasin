@@ -1,5 +1,5 @@
 from sqlite3 import IntegrityError
-from werkzeug.security import generate_password_hash
+from werkzeug.security import check_password_hash, generate_password_hash
 from flask import Flask, Response, abort, redirect, render_template, request, url_for, flash, session
 from pathlib import Path
 import re
@@ -45,7 +45,36 @@ def register():
         ), 400
 
     flash("Account created.")
+    return redirect(url_for("login"))
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "GET":
+        return render_template("login.html", username="")
+
+    username = request.form.get("username", "").strip()
+    password = request.form.get("password", "")
+    user = db.get_db().execute(
+        "SELECT id, password_hash FROM users WHERE username = ?",
+        (username,),
+    ).fetchone()
+
+    if user is None or not check_password_hash(user["password_hash"], password):
+        return render_template(
+            "login.html", username=username, error="Invalid username or password."
+        ), 400
+
+    session.clear()
+    session["user_id"] = user["id"]
+    flash("You’re logged in.")
     return redirect(url_for("home"))
+
+
+@app.route("/logout", methods=["POST"])
+def logout():
+    session.clear()
+    return redirect(url_for("home"))
+
 
 
 KITCHEN_ORDERS = [
