@@ -2,6 +2,28 @@
 <html lang="en">
 
 <head>
+    <style>
+        @media (max-width: 767px) {
+            nav.container {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            nav.container ul {
+                flex-wrap: wrap;
+                max-width: 100%;
+            }
+
+            nav.container li {
+                white-space: nowrap;
+            }
+
+            nav.container form,
+            nav.container form button {
+                margin-bottom: 0;
+            }
+        }
+    </style>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}Café Calle Ocho{% endblock %}</title>
@@ -16,17 +38,20 @@
         <ul>
             <li><a href="{{ url_for('home') }}">Home</a></li>
             <li><a href="{{ url_for('menu') }}">Menu</a></li>
+            {% if g.user %}
             <li><a href="{{ url_for('new_order') }}">Place an order</a></li>
+            <li><a href="{{ url_for('order_history') }}">My Orders</a></li>
+            {% if g.user["role"] == "staff" %}
             <li><a href="{{ url_for('kitchen') }}">Kitchen Board</a></li>
             <li><a href="{{ url_for('admin_menu_new') }}">Add Menu Item</a></li>
-            <li><a href="{{ url_for('order_history') }}">Order History</a></li>
-            {% if session.get('user_id') %}
+            {% endif %}
             <li>
                 <form method="post" action="{{ url_for('logout') }}">
                     <button type="submit">Log out</button>
                 </form>
             </li>
             {% else %}
+            <li><a href="{{ url_for('register') }}">Register</a></li>
             <li><a href="{{ url_for('login') }}">Log in</a></li>
             {% endif %}
         </ul>
