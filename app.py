@@ -1,3 +1,6 @@
+from functools import wraps
+from flask import g
+
 from sqlite3 import IntegrityError
 from werkzeug.security import check_password_hash, generate_password_hash
 from flask import Flask, Response, abort, redirect, render_template, request, url_for, flash, session
@@ -12,6 +15,37 @@ instance_dir = Path(app.instance_path)
 instance_dir.mkdir(parents=True, exist_ok=True)
 app.config["DATABASE"] = instance_dir / "cafe.sqlite"
 db.init_app(app)
+@app.before_request
+def load_logged_in_user():
+    g.user = None
+    user_id = session.get("user_id")
+    if user_id is not None:
+        g.user = db.get_db().execute(
+            "SELECT id, username, role FROM users WHERE id = ?",
+            (user_id,),
+        ).fetchone()
+
+
+def login_required(view):
+    @wraps(view)
+    def wrapped_view(*args, **kwargs):
+        if g.user is None:
+            return redirect(url_for("login"))
+        return view(*args, **kwargs)
+
+    return wrapped_view
+
+
+def staff_required(view):
+    @wraps(view)
+    def wrapped_view(*args, **kwargs):
+        if g.user is None or g.user["role"] != "staff":
+            abort(403)
+        return view(*args, **kwargs)
+
+    return wrapped_view
+
+
 @app.route("/register", methods=["GET", "POST"])
 def register():
     if request.method == "GET":
@@ -154,6 +188,7 @@ def item_detail(item_id):
 
 
 @app.route("/order/new", methods=["GET", "POST"])
+@login_required
 def new_order():
     connection = db.get_db()
     errors = []
@@ -206,6 +241,7 @@ def new_order():
 
 
 @app.route("/order/confirmation")
+@login_required
 def order_confirmation():
     confirmation = session.get("pickup_confirmation")
     if confirmation is None:
@@ -220,7 +256,11 @@ NEXT_STATUS = {
 }
 
 
+
+
 @app.route("/kitchen")
+@login_required
+@staff_required
 def kitchen():
     connection = db.get_db()
     orders = connection.execute(
@@ -245,6 +285,8 @@ def kitchen():
     )
 
 @app.route("/orders/<int:order_id>/status", methods=["POST"])
+@login_required
+@staff_required
 def update_order_status(order_id):
     connection = db.get_db()
     order = connection.execute(
@@ -274,6 +316,7 @@ def update_order_status(order_id):
     return redirect(url_for("kitchen"))
 
 @app.route("/orders")
+@login_required
 def order_history():
     return render_template("orders.html", orders=COMPLETED_ORDERS)
 MENU_CATEGORIES = ("Bakery", "Drinks", "Sandwiches", "Sides")
@@ -303,6 +346,8 @@ def validate_menu_item(form):
 
     return name, category, price_cents, errors
 @app.route("/admin/menu/new", methods=["GET", "POST"])
+@login_required
+@staff_required
 def admin_menu_new():
     if request.method == "GET":
         return render_template("admin_menu_new.html")
@@ -324,6 +369,8 @@ def admin_menu_new():
     return redirect(url_for("menu"))
 
 @app.route("/items/<int:item_id>/edit", methods=["GET", "POST"])
+@login_required
+@staff_required
 def edit_item(item_id):
     connection = db.get_db()
     item = connection.execute(
@@ -366,6 +413,8 @@ def edit_item(item_id):
     return redirect(url_for("menu"))
 
 @app.route("/items/<int:item_id>/delete", methods=["POST"])
+@login_required
+@staff_required
 def delete_item(item_id):
     connection = db.get_db()
     deleted = connection.execute(
