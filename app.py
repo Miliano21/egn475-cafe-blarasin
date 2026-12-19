@@ -1,4 +1,5 @@
-# Import Flask to create the web app and Response to send content to the browser.
+from sqlite3 import IntegrityError
+from werkzeug.security import generate_password_hash
 from flask import Flask, Response, abort, redirect, render_template, request, url_for, flash, session
 from pathlib import Path
 import re
@@ -11,6 +12,41 @@ instance_dir = Path(app.instance_path)
 instance_dir.mkdir(parents=True, exist_ok=True)
 app.config["DATABASE"] = instance_dir / "cafe.sqlite"
 db.init_app(app)
+@app.route("/register", methods=["GET", "POST"])
+def register():
+    if request.method == "GET":
+        return render_template("register.html", username="")
+
+    username = request.form.get("username", "").strip()
+    password = request.form.get("password", "")
+
+    if not username:
+        return render_template(
+            "register.html", username=username, error="Enter a username."
+        ), 400
+
+    if len(password) < 8:
+        return render_template(
+            "register.html",
+            username=username,
+            error="Use at least 8 characters for your password.",
+        ), 400
+
+    connection = db.get_db()
+    try:
+        with connection:
+            connection.execute(
+                "INSERT INTO users (username, password_hash, role) VALUES (?, ?, ?)",
+                (username, generate_password_hash(password), "customer"),
+            )
+    except IntegrityError:
+        return render_template(
+            "register.html", username=username, error="That username is taken."
+        ), 400
+
+    flash("Account created.")
+    return redirect(url_for("home"))
+
 
 KITCHEN_ORDERS = [
     {
