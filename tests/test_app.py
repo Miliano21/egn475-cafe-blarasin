@@ -75,3 +75,50 @@ def test_staff_can_open_kitchen_board(client, login):
 
     assert response.status_code == 200
     assert b"<h1>Kitchen Board</h1>" in response.data
+
+# EDGE CASE (ChatGPT-assisted): A spaces-only name leaves staff with no pickup name.
+def test_blank_pickup_name_rejected(client, login):
+    login("test_customer")
+
+    response = client.post(
+        "/order/new",
+        data={"customer_name": "   ", "item": "1", "quantity": "2"},
+    )
+
+    assert response.status_code == 400
+    assert b"Enter your name." in response.data
+
+
+# EDGE CASE (ChatGPT-assisted): An order must include at least one item.
+def test_zero_quantity_rejected(client, login):
+    login("test_customer")
+
+    response = client.post(
+        "/order/new",
+        data={"customer_name": "Zero Quantity", "item": "1", "quantity": "0"},
+    )
+
+    assert response.status_code == 400
+    assert b"Enter a whole-number quantity from 1 to 20." in response.data
+
+
+# EDGE CASE (ChatGPT-assisted): A sold-out menu item cannot be ordered.
+def test_sold_out_item_rejected(client, login):
+    login("test_customer")
+
+    response = client.post(
+        "/order/new",
+        data={"customer_name": "Sold Out", "item": "4", "quantity": "1"},
+    )
+
+    assert response.status_code == 400
+    assert b"Choose an available menu item." in response.data
+
+
+# EDGE CASE (ChatGPT-assisted): The Kitchen Board is restricted to staff.
+def test_customer_cannot_open_kitchen(client, login):
+    login("test_customer")
+
+    response = client.get("/kitchen")
+
+    assert response.status_code == 403
