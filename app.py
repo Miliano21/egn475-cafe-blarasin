@@ -269,7 +269,8 @@ NEXT_STATUS = {
 def kitchen():
     connection = db.get_db()
     orders = connection.execute(
-        "SELECT id, customer_name, status FROM orders ORDER BY id"
+        "SELECT id, customer_name, status FROM orders "
+        "ORDER BY CASE WHEN lower(status) = 'preparing' THEN 0 ELSE 1 END, id"
     ).fetchall()
     items = connection.execute(
         "SELECT order_items.order_id, menu_items.name, order_items.quantity "
