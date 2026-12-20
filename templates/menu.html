@@ -21,7 +21,9 @@
             <td>${{ item.price_cents // 100 }}.{{ '%02d' | format(item.price_cents % 100) }}</td>
             <td>
                 {% if item.available %}
-                <button type="button">Add</button>
+                <a href="{{ url_for('new_order', item=item.id) }}" role="button">
+                    Order {{ item.name }}
+                </a>
                 {% else %}
                 Sold out
                 {% endif %}
