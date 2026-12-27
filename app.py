@@ -59,7 +59,7 @@ def register():
             "register.html", username=username, error="Enter a username."
         ), 400
 
-    if len(password) < 8:
+    if len(password) < 8 or not password.strip():
         return render_template(
             "register.html",
             username=username,

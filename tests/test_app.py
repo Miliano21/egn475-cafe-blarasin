@@ -122,3 +122,10 @@ def test_customer_cannot_open_kitchen(client, login):
     response = client.get("/kitchen")
 
     assert response.status_code == 403
+
+def test_registration_rejects_spaces_only_password(client):
+    response = client.post(
+        "/register", data={"username": "space_password", "password": " " * 8}
+    )
+    assert response.status_code == 400
+    assert b"Use at least 8 characters for your password." in response.data
