@@ -129,3 +129,13 @@ def test_registration_rejects_spaces_only_password(client):
     )
     assert response.status_code == 400
     assert b"Use at least 8 characters for your password." in response.data
+
+
+def test_pickup_name_over_80_characters_is_rejected(client, login):
+    assert login("test_customer").status_code == 302
+    response = client.post(
+        "/order/new",
+        data={"customer_name": "A" * 500, "item": "6", "quantity": "1"},
+    )
+    assert response.status_code == 400
+    assert b"Use 80 characters or fewer for the pickup name." in response.data

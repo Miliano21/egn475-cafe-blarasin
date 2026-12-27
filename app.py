@@ -213,6 +213,8 @@ def new_order():
 
             if not customer_name:
                 errors.append("Enter your name.")
+            elif len(customer_name) > 80:
+                errors.append("Use 80 characters or fewer for the pickup name.")
             if not any(item["id"] == item_id and item["available"] for item in items):
                 errors.append("Choose an available menu item.")
             if quantity is None or not 1 <= quantity <= 20:
