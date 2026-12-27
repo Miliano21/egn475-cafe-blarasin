@@ -1,44 +1,55 @@
-# Café Calle Ocho: Lunch Pickup Ordering
+# Café Calle Ocho
+A Flask and SQLite prototype for placing lunch pickup orders and coordinating the kitchen queue.
 
-## Project Choice
+## Option A and users
+Built for customers ordering lunch from a phone and café staff tracking and fulfilling orders.
 
-I chose Option A, Café Calle Ocho in Little Havana, because I wanted to focus on a familiar problem during the midday lunch rush. Nearby office workers have limited time to order and pick up lunch, while kitchen staff need an organized way to manage incoming tickets and handoffs.
+## Features
+- Browse the seeded menu, check availability, place pickup orders, and check progress.
+- Staff can advance tickets from Received through Preparing and Ready to Picked Up.
+- Staff can edit menu items, prices, and availability.
 
-## Problem Statement
+## Run locally
+Requires Python 3.12. From PowerShell:
 
-For this prototype, I assume Café Calle Ocho currently takes orders at the counter and its kitchen staff track them with paper tickets. During the lunch rush, nearby office workers spend part of their break waiting in line and have no easy way to check whether their food is ready. Kitchen staff also have to keep track of which tickets are still being prepared and which meals are ready for pickup. My prototype will let customers place pickup orders from their phones and head over once their order is marked Ready. A shared kitchen board will help staff see which orders need attention and which are ready to hand off.
+```powershell
+git clone https://github.com/Miliano21/egn475-cafe-blarasin.git
+cd egn475-cafe-blarasin
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+$env:SECRET_KEY = .\.venv\Scripts\python.exe -c "import secrets; print(secrets.token_hex(32))"
+.\.venv\Scripts\python.exe -m flask --app app init-db
+.\.venv\Scripts\python.exe -m flask --app app run
+```
 
-## User Personas
+Run init-db only for a fresh database or a deliberate reset. It seeds six menu items and three sample orders and prompts for the staff password. Register a customer from the app. The staff username is staff. Open http://127.0.0.1:5000.
 
-### Elena Ruiz — Office Worker and Lunch Customer
+```powershell
+.\.venv\Scripts\python.exe -m pytest
+```
 
-- **Goal:** Order lunch from her phone and pick it up during her short break.
-- **Current frustration:** Waiting in line takes up part of her break, and she has to guess when her food will be ready.
-- **Comfort with technology:** Uses mobile websites daily and prefers a short, straightforward ordering process.
-- **Quote:** “I want to know my lunch is ready before I walk over.”
+## Live demo
+[Open Café Calle Ocho](https://miliano212.pythonanywhere.com/)
 
-### Luis Pérez — Kitchen Staff Member
+These disposable accounts are for the hosted classroom demo. Use sample pickup names and orders only.
 
-- **Goal:** Prepare tickets in order and let the front counter know which meals are ready for pickup.
-- **Current frustration:** Paper tickets pile up during the lunch rush, and questions about order status interrupt his prep.
-- **Comfort with technology:** Comfortable using a tablet with clear buttons and a simple order list.
-- **Quote:** “During lunch, I need to see which ticket is next at a glance.”
+| Role | Username | Access |
+| --- | --- | --- |
+| Customer | `cafe_demo` | Register a new customer, or request the demo sign-in. |
+| Staff | `staff` | Request the staff demo sign-in. |
 
-## Must-Have Features
+## Screenshots
 
-1. **Mobile-friendly menu.** Show standard dishes, prices, and availability.
-2. **Simple cart.** Let customers select items, adjust quantities, and review the total.
-3. **Quick pickup ordering.** Let customers place an order in a few steps and clearly show that payment is due at pickup.
-4. **Order status tracking.** Give customers an order number they can use to check progress on their phones.
-5. **Kitchen order board.** Show incoming orders, items, and quantities in one place.
-6. **Status updates.** Let staff move orders through Received, Preparing, Ready, and Picked Up.
-7. **Order history.** Let staff view completed orders.
-8. **Basic menu management.** Let staff update menu items and prices and mark items as sold out.
+| Menu | Place a pickup order |
+| --- | --- |
+| ![Live seeded menu](docs/screenshots/menu.jpg) | ![Live pickup order form](docs/screenshots/order.jpg) |
 
-## Out of Scope
+| Staff kitchen board | Staff menu admin |
+| --- | --- |
+| ![Kitchen board with status buttons](docs/screenshots/kitchen.jpg) | ![Add Menu Item form](docs/screenshots/admin.jpg) |
 
-- Delivery and driver tracking
-- Online or in-app payments
-- Detailed ingredient substitutions and customizations
-- Automated SMS or push notifications
-- Loyalty points and personalized recommendations
+## AI assistance
+Copilot drafted happy-path tests in Week 7. The suite was reviewed and run locally. For this assignment, ChatGPT checked the deployment prerequisites and drafted this README.
+
+## Limitations and next steps
+This classroom prototype handles pickup only. Payment is at pickup. Delivery, online checkout, notifications, and a multi-item cart are outside the current flow.
