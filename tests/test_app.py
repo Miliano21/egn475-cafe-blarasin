@@ -139,3 +139,12 @@ def test_pickup_name_over_80_characters_is_rejected(client, login):
     )
     assert response.status_code == 400
     assert b"Use 80 characters or fewer for the pickup name." in response.data
+
+
+def test_add_menu_item_offers_valid_categories(client, login):
+    assert login("test_staff").status_code == 302
+    response = client.get("/admin/menu/new")
+    assert response.status_code == 200
+    assert b'<select id="category"' in response.data
+    for category in (b"Bakery", b"Drinks", b"Sandwiches", b"Sides"):
+        assert b'value="' + category + b'"' in response.data

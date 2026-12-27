@@ -364,11 +364,11 @@ def validate_menu_item(form):
 @staff_required
 def admin_menu_new():
     if request.method == "GET":
-        return render_template("admin_menu_new.html")
+        return render_template("admin_menu_new.html", categories=MENU_CATEGORIES)
 
     name, category, price_cents, errors = validate_menu_item(request.form)
     if errors:
-        return render_template("admin_menu_new.html", errors=errors), 400
+        return render_template("admin_menu_new.html", categories=MENU_CATEGORIES, errors=errors), 400
 
     connection = db.get_db()
     connection.execute(

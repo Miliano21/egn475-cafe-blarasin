@@ -13,7 +13,14 @@
     <input id="name" name="name" value="{{ request.form.get('name', '') }}" required>
 
     <label for="category">Category</label>
-    <input id="category" name="category" value="{{ request.form.get('category', '') }}" required>
+    <select id="category" name="category" required>
+        <option value="">Choose a category</option>
+        {% for category in categories %}
+        <option value="{{ category }}" {% if request.form.get('category') == category %}selected{% endif %}>
+            {{ category }}
+        </option>
+        {% endfor %}
+    </select>
 
     <label for="price">Price in dollars</label>
     <input id="price" name="price" inputmode="decimal" placeholder="3.50" value="{{ request.form.get('price', '') }}"
