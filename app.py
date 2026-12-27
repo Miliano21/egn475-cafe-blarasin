@@ -171,9 +171,11 @@ def about():
 
 @app.route("/menu")
 def menu():
+    show_unavailable = g.user is not None and g.user["role"] == "staff"
     items = db.get_db().execute(
         "SELECT id, name, category, price_cents, available "
-        "FROM menu_items ORDER BY id"
+        "FROM menu_items WHERE available = 1 OR ? ORDER BY id",
+        (show_unavailable,),
     ).fetchall()
     return render_template("menu.html", items=items)
 

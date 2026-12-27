@@ -148,3 +148,15 @@ def test_add_menu_item_offers_valid_categories(client, login):
     assert b'<select id="category"' in response.data
     for category in (b"Bakery", b"Drinks", b"Sandwiches", b"Sides"):
         assert b'value="' + category + b'"' in response.data
+
+def test_menu_hides_unavailable_items_from_customers(client, login):
+    assert b"Croquetas" not in client.get("/menu").data
+
+    login("test_customer")
+    assert b"Croquetas" not in client.get("/menu").data
+    client.post("/logout")
+
+    login("test_staff")
+    response = client.get("/menu")
+    assert b"Croquetas" in response.data
+    assert b"Sold out" in response.data
